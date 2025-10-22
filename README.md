@@ -18,6 +18,16 @@ Small Express + MongoDB microservice that analyzes strings, computes properties 
 
 ---
 
+## Documentation
+
+- Live demo / hosted docs: https://cleve-keem.github.io/StringAnalzerSystem-Backend/
+- Local documentation: `index.html` (included in repo)
+
+## Requirements
+
+- Node.js v22+ (recommended: latest LTS)
+- npm
+
 ## Quick start
 
 1. Install dependencies
@@ -40,6 +50,7 @@ Server listens on `PORT` env var (default `5000`).
 ## Environment
 
 Required environment variables (example):
+
 ```
 PORT=5000
 DATABASE_URL=mongodb+srv://<user>:<pass>@cluster.mongodb.net/<db>?retryWrites=true&w=majority
@@ -55,6 +66,7 @@ The repo includes an example `.env` file pointing to an Atlas cluster; you can u
 All endpoints are mounted at `/strings`. There's also a simple root GET endpoint (`/`) in `server.js` that returns a basic "service is up" message.
 
 1. POST /strings
+
    - Description: Create / analyze and store a string.
    - Request body (JSON):
      ```json
@@ -74,6 +86,7 @@ All endpoints are mounted at `/strings`. There's also a simple root GET endpoint
    - Success: 201 with stored document (see "Stored document shape").
 
 2. GET /strings
+
    - Description: List stored strings. Supports optional filters via query string.
    - Query parameters (optional):
      - `is_palindrome` = true | false
@@ -88,6 +101,7 @@ All endpoints are mounted at `/strings`. There's also a simple root GET endpoint
    - Success: 200 with `{ data: [...], count: <n>, filters_applied: { ... } }`
 
 3. GET /strings/filter-by-natural-language?query=...
+
    - Description: Accepts a human-like query string and attempts to parse it into filters (uses `utils/naturalLanguageFormatter.js`).
    - Query param:
      - `query` = url-encoded natural-language string
@@ -99,6 +113,7 @@ All endpoints are mounted at `/strings`. There's also a simple root GET endpoint
    - Error: 400 if `query` missing or parser cannot interpret.
 
 4. GET /strings/:string_value
+
    - Description: Fetch a stored string by its original string value.
    - Behavior: Server computes `sha256(value)` on the passed `:string_value` and looks up by `_id`.
    - Example:
@@ -110,7 +125,7 @@ All endpoints are mounted at `/strings`. There's also a simple root GET endpoint
      - 404 if not found
 
 5. DELETE /strings/:string_value
-   - Description: Delete a stored string by original value (server hashes to compute _id).
+   - Description: Delete a stored string by original value (server hashes to compute \_id).
    - Example:
      ```bash
      curl -X DELETE http://localhost:5000/strings/racecar
@@ -131,7 +146,7 @@ When a string is stored the saved document looks like:
   "properties": {
     "length": 7,
     "is_palindrome": true,
-    "unquie_characters": 4,          // note: typo in codebase (unquie_characters)
+    "unquie_characters": 4, // note: typo in codebase (unquie_characters)
     "word_count": 1,
     "sha256_hash": "<sha256(value)>",
     "character_frequency_map": { "r": 2, "a": 2, "c": 2, "e": 1 }
@@ -141,6 +156,7 @@ When a string is stored the saved document looks like:
 ```
 
 Notes:
+
 - The `_id` is set to the computed sha256 hash; this enforces uniqueness.
 - The key `unquie_characters` contains a typo in the codebase. If you rename it, update `utils/computeProperties.js` and any consumers.
 
@@ -157,9 +173,13 @@ The NL parser looks for specific patterns in the provided `query` string:
 - "first vowel" → currently maps to contains "a" (simple rule)
 
 Return structure from parser:
+
 ```js
-{ filters, parsed_filters }
+{
+  filters, parsed_filters;
+}
 ```
+
 - `filters` is suitable for Mongo queries.
 - `parsed_filters` is a human readable map returned in API responses.
 
@@ -227,6 +247,7 @@ Return structure from parser:
 ## Example usage (summary)
 
 Create a string:
+
 ```bash
 curl -X POST http://localhost:5000/strings \
   -H "Content-Type: application/json" \
@@ -234,21 +255,25 @@ curl -X POST http://localhost:5000/strings \
 ```
 
 Get strings with filters:
+
 ```bash
 curl "http://localhost:5000/strings?is_palindrome=true&min_length=5"
 ```
 
 Natural-language query:
+
 ```bash
 curl "http://localhost:5000/strings/filter-by-natural-language?query=single%20word%20palindromic%20containing%20r"
 ```
 
 Fetch one:
+
 ```bash
 curl http://localhost:5000/strings/racecar
 ```
 
 Delete:
+
 ```bash
 curl -X DELETE http://localhost:5000/strings/racecar
 ```
@@ -262,6 +287,7 @@ Hakeem Bello
 ---
 
 If you want, I can:
+
 - add example Jest + Supertest tests,
 - fix the `unquie_characters` typo across the codebase,
 - or update the NL parser to support more phrases.// filepath: c:\Users\Hackhim\Desktop\Programming\Backend\HNG-Backend\StringAnalyzerService\README.md
@@ -308,6 +334,7 @@ Server listens on `PORT` env var (default `5000`).
 ## Environment
 
 Required environment variables (example):
+
 ```
 PORT=5000
 DATABASE_URL=mongodb+srv://<user>:<pass>@cluster.mongodb.net/<db>?retryWrites=true&w=majority
@@ -323,6 +350,7 @@ The repo includes an example `.env` file pointing to an Atlas cluster; you can u
 All endpoints are mounted at `/strings`. There's also a simple root GET endpoint (`/`) in `server.js` that returns a basic "service is up" message.
 
 1. POST /strings
+
    - Description: Create / analyze and store a string.
    - Request body (JSON):
      ```json
@@ -342,6 +370,7 @@ All endpoints are mounted at `/strings`. There's also a simple root GET endpoint
    - Success: 201 with stored document (see "Stored document shape").
 
 2. GET /strings
+
    - Description: List stored strings. Supports optional filters via query string.
    - Query parameters (optional):
      - `is_palindrome` = true | false
@@ -356,6 +385,7 @@ All endpoints are mounted at `/strings`. There's also a simple root GET endpoint
    - Success: 200 with `{ data: [...], count: <n>, filters_applied: { ... } }`
 
 3. GET /strings/filter-by-natural-language?query=...
+
    - Description: Accepts a human-like query string and attempts to parse it into filters (uses `utils/naturalLanguageFormatter.js`).
    - Query param:
      - `query` = url-encoded natural-language string
@@ -367,6 +397,7 @@ All endpoints are mounted at `/strings`. There's also a simple root GET endpoint
    - Error: 400 if `query` missing or parser cannot interpret.
 
 4. GET /strings/:string_value
+
    - Description: Fetch a stored string by its original string value.
    - Behavior: Server computes `sha256(value)` on the passed `:string_value` and looks up by `_id`.
    - Example:
@@ -378,7 +409,7 @@ All endpoints are mounted at `/strings`. There's also a simple root GET endpoint
      - 404 if not found
 
 5. DELETE /strings/:string_value
-   - Description: Delete a stored string by original value (server hashes to compute _id).
+   - Description: Delete a stored string by original value (server hashes to compute \_id).
    - Example:
      ```bash
      curl -X DELETE http://localhost:5000/strings/racecar
@@ -399,7 +430,7 @@ When a string is stored the saved document looks like:
   "properties": {
     "length": 7,
     "is_palindrome": true,
-    "unquie_characters": 4,          // note: typo in codebase (unquie_characters)
+    "unquie_characters": 4, // note: typo in codebase (unquie_characters)
     "word_count": 1,
     "sha256_hash": "<sha256(value)>",
     "character_frequency_map": { "r": 2, "a": 2, "c": 2, "e": 1 }
@@ -409,6 +440,7 @@ When a string is stored the saved document looks like:
 ```
 
 Notes:
+
 - The `_id` is set to the computed sha256 hash; this enforces uniqueness.
 - The key `unquie_characters` contains a typo in the codebase. If you rename it, update `utils/computeProperties.js` and any consumers.
 
@@ -425,9 +457,13 @@ The NL parser looks for specific patterns in the provided `query` string:
 - "first vowel" → currently maps to contains "a" (simple rule)
 
 Return structure from parser:
+
 ```js
-{ filters, parsed_filters }
+{
+  filters, parsed_filters;
+}
 ```
+
 - `filters` is suitable for Mongo queries.
 - `parsed_filters` is a human readable map returned in API responses.
 
@@ -495,6 +531,7 @@ Return structure from parser:
 ## Example usage (summary)
 
 Create a string:
+
 ```bash
 curl -X POST http://localhost:5000/strings \
   -H "Content-Type: application/json" \
@@ -502,25 +539,28 @@ curl -X POST http://localhost:5000/strings \
 ```
 
 Get strings with filters:
+
 ```bash
 curl "http://localhost:5000/strings?is_palindrome=true&min_length=5"
 ```
 
 Natural-language query:
+
 ```bash
 curl "http://localhost:5000/strings/filter-by-natural-language?query=single%20word%20palindromic%20containing%20r"
 ```
 
 Fetch one:
+
 ```bash
 curl http://localhost:5000/strings/racecar
 ```
 
 Delete:
+
 ```bash
 curl -X DELETE http://localhost:5000/strings/racecar
 ```
-
 
 ## Author
 
