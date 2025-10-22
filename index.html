@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>String Analyzer Service — API Documentation</title>
+    <style>
+      :root{
+        --bg:#0f1724; --card:#071025; --accent:#60a5fa; --accent-2:#5eead4;
+        --muted:#94a3b8; --text:#e6eef8; --glass:rgba(255,255,255,0.03);
+        --maxw:1100px; --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, "Roboto Mono", monospace;
+      }
+
+      /* Reset / base */
+      *{box-sizing:border-box}
+      html,body{height:100%}
+      body{
+        margin:0;
+        font-family:Inter,Segoe UI,Helvetica,Arial,sans-serif;
+        background:linear-gradient(180deg,var(--bg),#071028);
+        color:var(--text);
+        padding:28px 20px;
+        -webkit-font-smoothing:antialiased;
+      }
+
+      .container{max-width:var(--maxw);margin:0 auto}
+      header{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:20px}
+      .brand{display:flex;gap:14px;align-items:center}
+      .logo{width:56px;height:56px;border-radius:10px;background:linear-gradient(135deg,var(--accent-2),var(--accent));display:flex;align-items:center;justify-content:center;font-weight:700;color:#04263b}
+      h1{margin:0;font-size:18px}
+      p.lead{margin:6px 0 0;color:var(--muted)}
+      .meta{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+      .label{background:rgba(255,255,255,0.03);padding:6px 10px;border-radius:999px;color:var(--muted);font-size:13px}
+
+      /* layout */
+      .grid{display:grid;grid-template-columns:1fr 320px;gap:18px;align-items:start}
+      .card{background:linear-gradient(180deg,var(--glass),rgba(255,255,255,0.01));padding:18px;border-radius:12px;box-shadow:0 8px 28px rgba(2,6,23,0.6)}
+      h2{margin:0 0 10px 0;font-size:16px}
+      pre{background:rgba(2,8,23,0.6);padding:12px;border-radius:8px;overflow:auto;font-family:var(--mono);font-size:13px;color:#dbeafe;white-space:pre-wrap;word-break:break-word}
+      code{font-family:var(--mono);font-size:13px}
+      .muted{color:var(--muted);font-size:13px}
+      dl{margin:0}
+      dt{font-weight:700;margin-top:12px}
+      dd{margin:6px 0 12px 0;color:var(--muted)}
+      .props{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+      .prop{display:flex;justify-content:space-between;gap:12px;padding:10px;border-radius:8px;background:rgba(255,255,255,0.01);flex-wrap:wrap}
+      .prop .left{min-width:0}
+      .prop .right{color:var(--muted);min-width:0}
+      .btn{background:transparent;border:1px solid rgba(255,255,255,0.06);color:var(--accent);padding:8px 10px;border-radius:8px;cursor:pointer;font-weight:600}
+      .btn.small{padding:6px 8px;font-size:13px}
+      .copy-btn{float:right;margin-top:-6px}
+      footer{margin-top:18px;text-align:center;color:var(--muted);font-size:13px}
+      a{color:var(--accent)}
+
+      /* responsive */
+      @media (max-width: 980px){ .grid{grid-template-columns:1fr} header{flex-direction:column;align-items:flex-start} .meta{width:100%;justify-content:flex-start} .logo{width:48px;height:48px} }
+      @media (max-width: 720px){
+        body{padding:18px 14px}
+        .card{padding:14px}
+        h1{font-size:16px}
+        h2{font-size:15px}
+        .logo{width:44px;height:44px;border-radius:8px}
+        pre{font-size:12px;padding:10px}
+        .copy-btn{float:none;width:100%;margin-top:8px}
+      }
+      @media (max-width:480px){
+        .logo{width:40px;height:40px}
+        .container{padding:0 8px}
+        .grid{grid-template-columns:1fr}
+        .card{padding:12px}
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="container">
+      <header>
+        <div class="brand">
+          <div class="logo">SA</div>
+          <div>
+            <h1>String Analyzer Service — API Documentation</h1>
+            <p class="lead">Analyze, store and query strings — MongoDB backed Express service.</p>
+          </div>
+        </div>
+
+        <div class="meta">
+          <div class="label">Node.js / Express</div>
+          <div class="label">MongoDB</div>
+          <div class="label">CORS</div>
+        </div>
+      </header>
+
+      <div class="grid">
+        <main>
+          <section class="card">
+            <h2>Overview</h2>
+            <p class="muted" style="margin-top:8px">
+              The service stores a string plus computed properties (length, palindrome, word count, unique characters, character frequency and sha256 hash). Data is persisted in MongoDB collection "StringAnalyzerServiceDB".
+            </p>
+
+            <div style="margin-top:14px">
+              <h2>Quick start</h2>
+              <ol style="margin:8px 0 0 18px;color:var(--muted)">
+                <li>Install: <code>npm install</code></li>
+                <li>Copy .env with values below</li>
+                <li>Run: <code>npm run dev</code> or <code>npm start</code></li>
+              </ol>
+            </div>
+
+            <div style="margin-top:12px">
+              <h2>Environment variables</h2>
+              <pre><code>DATABASE_URL=mongodb+srv://...  OR mongodb://localhost:27017
+DATABASE_NAME=string_analyzer
+PORT=5000 (optional)</code></pre>
+            </div>
+
+            <div style="margin-top:12px">
+              <h2>Endpoints — Base: /strings</h2>
+
+              <!-- Endpoint list & payloads -->
+              <dl style="margin-top:12px">
+                <dt>POST /strings</dt>
+                <dd class="muted">Create/store a string. Request body (JSON):</dd>
+                <pre id="post-payload"><code>{
+  "value": "your string here"
+}</code></pre>
+                <button class="btn small copy-btn" data-copy="post-payload">Copy</button>
+
+                <h3 style="margin-top:8px">Example</h3>
+                <pre id="post-curl"><code>curl -X POST http://localhost:5000/strings \
+  -H "Content-Type: application/json" \
+  -d '{"value":"racecar"}'</code></pre>
+                <button class="btn small" data-copy="post-curl">Copy</button>
+
+                <h3 style="margin-top:8px">Success response (201)</h3>
+                <pre id="post-success"><code>{
+  "_id":"&lt;sha256(value)&gt;",
+  "value":"racecar",
+  "properties":{
+    "length":7,
+    "is_palindrome":true,
+    "unquie_characters":4,  /* typo in codebase: "unquie_characters" */
+    "word_count":1,
+    "sha256_hash":"&lt;sha256(value)&gt;",
+    "character_frequency_map":{"r":2,"a":2,"c":2,"e":1}
+  },
+  "created_at":"2025-10-22T12:00:00.000Z"
+}</code></pre>
+                <button class="btn small" data-copy="post-success">Copy JSON</button>
+
+                <dt style="margin-top:12px">GET /strings</dt>
+                <dd class="muted">List stored strings. Optional query params:</dd>
+                <ul style="color:var(--muted);margin-top:6px">
+                  <li><code>is_palindrome</code>=true|false</li>
+                  <li><code>min_length</code>=number</li>
+                  <li><code>max_length</code>=number</li>
+                  <li><code>word_count</code>=number</li>
+                  <li><code>contains_character</code>=char or substring</li>
+                </ul>
+                <pre id="get-curl"><code>curl "http://localhost:5000/strings?min_length=5&contains_character=a"</code></pre>
+                <button class="btn small" data-copy="get-curl">Copy</button>
+
+                <h3 style="margin-top:8px">Sample response (200)</h3>
+                <pre id="get-success"><code>[ /* array of stored documents (see Stored document shape) */ ]</code></pre>
+                <button class="btn small" data-copy="get-success">Copy JSON</button>
+
+                <dt style="margin-top:12px">GET /strings/filter-by-natural-language?query=...</dt>
+                <dd class="muted">Natural-language style filtering. Query param: <code>query</code> (string). Example parsed by <code>naturalLanguageFormatter</code>.</dd>
+                <pre id="nl-curl"><code>curl "http://localhost:5000/strings/filter-by-natural-language?query=single%20word%20palindromic%20containing%20r"</code></pre>
+                <button class="btn small" data-copy="nl-curl">Copy</button>
+
+                <dt style="margin-top:12px">GET /strings/:string_value</dt>
+                <dd class="muted">Fetch single stored string by original value. Path param: <code>string_value</code>. Server hashes value with sha256 to lookup.</dd>
+                <pre id="get-one"><code>curl http://localhost:5000/strings/racecar</code></pre>
+                <button class="btn small" data-copy="get-one">Copy</button>
+
+                <dt style="margin-top:12px">DELETE /strings/:string_value</dt>
+                <dd class="muted">Delete a stored string by original value. Returns 204 on success.</dd>
+                <pre id="del-curl"><code>curl -X DELETE http://localhost:5000/strings/racecar</code></pre>
+                <button class="btn small" data-copy="del-curl">Copy</button>
+              </dl>
+            </div>
+
+            <div style="margin-top:14px">
+              <h2>Stored document shape</h2>
+              <pre id="doc-shape"><code>{
+  "_id": "&lt;sha256(value)&gt;",
+  "value": "racecar",
+  "properties": {
+    "length": 7,
+    "is_palindrome": true,
+    "unquie_characters": 4,   /* note: key contains a known typo in codebase */
+    "word_count": 1,
+    "sha256_hash": "&lt;sha256(value)&gt;",
+    "character_frequency_map": { "r":2, "a":2, "c":2, "e":1 }
+  },
+  "created_at": "2025-10-22T12:00:00.000Z"
+}</code></pre>
+              <button class="btn small" data-copy="doc-shape">Copy JSON</button>
+              <p class="muted" style="margin-top:8px">Tip: If you rename <code>unquie_characters</code> to <code>unique_characters</code>, update computeProperties and any readers in code.</p>
+            </div>
+
+            <div style="margin-top:12px">
+              <h2>Behavior & validation</h2>
+              <ul style="color:var(--muted)">
+                <li>POST requires JSON body with <code>value</code> string; 400/422 returned for missing/invalid values.</li>
+                <li>Server uses sha256 of <code>value</code> as document _id (utils/helper.js & computeProperties).</li>
+                <li>GET/DELETE path endpoints accept raw string; server computes sha256 before DB lookup.</li>
+                <li>Natural-language endpoint returns interpreted filters and data when parse succeeds.</li>
+              </ul>
+            </div>
+          </section>
+        </main>
+
+        <aside>
+          <div class="card">
+            <h2>Project & files</h2>
+            <p class="muted" style="margin-top:6px">Files of interest</p>
+            <div style="margin-top:10px">
+              <div class="prop"><div class="left">Entry</div><div class="right muted"><code>server.js</code></div></div>
+              <div class="prop"><div class="left">Routes</div><div class="right muted"><code>routes/stringRoutes.js</code></div></div>
+              <div class="prop"><div class="left">Controllers</div><div class="right muted"><code>controllers/stringControllers.js</code></div></div>
+              <div class="prop"><div class="left">Service</div><div class="right muted"><code>services/stringService.js</code></div></div>
+              <div class="prop"><div class="left">Repository</div><div class="right muted"><code>data/repository.js</code></div></div>
+              <div class="prop"><div class="left">Utils</div><div class="right muted"><code>utils/computeProperties.js</code></div></div>
+            </div>
+
+            <hr style="border:none;border-top:1px solid rgba(255,255,255,0.03);margin:12px 0" />
+            <h2>Dependencies</h2>
+            <pre class="muted"><code>express, cors, dotenv, mongodb (or mongoose), axios (optional)</code></pre>
+          </div>
+
+          <div class="card" style="margin-top:14px">
+            <h2>Repository</h2>
+            <p class="muted">Collection used in repository: <code>StringAnalyzerServiceDB</code></p>
+            <h2 style="margin-top:12px">Response schema (summary)</h2>
+            <pre class="muted"><code>{
+  "_id": string,
+  "value": string,
+  "properties": { length, is_palindrome, unquie_characters, word_count, sha256_hash, character_frequency_map },
+  "created_at": string (ISO)
+}</code></pre>
+          </div>
+        </aside>
+      </div>
+
+      <footer>Generated documentation — String Analyzer Service. Edit <code>index.html</code> to update.</footer>
+    </div>
+
+    <script>
+      /* copy helpers */
+      function copyText(id){
+        const el = document.getElementById(id);
+        if(!el) return;
+        const text = el.innerText;
+        const copy = navigator.clipboard ? navigator.clipboard.writeText(text) : fallbackCopy(text);
+        copy && copy.then?.(() => flash(id));
+      }
+      function fallbackCopy(text){
+        return new Promise((res,rej)=>{
+          const ta=document.createElement('textarea'); ta.value=text; document.body.appendChild(ta); ta.select();
+          try{ document.execCommand('copy'); ta.remove(); res(); }catch(e){ ta.remove(); rej(e); }
+        });
+      }
+      function flash(id){
+        const btn = document.querySelector('[data-copy="'+id+'"]');
+        if(!btn) return;
+        const old = btn.innerText;
+        btn.innerText='Copied';
+        setTimeout(()=>btn.innerText=old,1200);
+      }
+      document.querySelectorAll('[data-copy]').forEach(btn=>{
+        btn.addEventListener('click',()=>copyText(btn.getAttribute('data-copy')));
+      });
+    </script>
+  </body>
+</html>
